@@ -12,15 +12,18 @@ import AppKit
     super.init()
     synth.delegate = self
   }
-  func say(_ reply: Reply, voice: String) {
+  func say(_ reply: Reply, voice: String, speed: Double) -> Bool {
+    guard let installed = AVSpeechSynthesisVoice(identifier: voice), voice.hasPrefix("com.apple.")
+    else { return false }
     let item = AVSpeechUtterance(string: reply.text)
-    item.voice =
-      AVSpeechSynthesisVoice(identifier: voice) ?? AVSpeechSynthesisVoice(language: "en-US")
+    item.voice = installed
+    item.rate = AVSpeechUtteranceDefaultSpeechRate * Float(speed)
     started = false
     finished = false
     cancelled = false
     current = item
     synth.speak(item)
+    return true
   }
   func stop() {
     current = nil
@@ -56,14 +59,26 @@ import AppKit
 }
 
 @MainActor final class Buddy: ObservableObject {
-  @Published var enabled = true
+  @Published private(set) var enabled = UserDefaults.standard.bool(forKey: "readSkydive")
+  @Published var restoreVoice = UserDefaults.standard.bool(forKey: "restoreVoice") {
+    didSet { UserDefaults.standard.set(restoreVoice, forKey: "restoreVoice") }
+  }
+  @Published var speed = min(
+    1.4, max(0.7, UserDefaults.standard.object(forKey: "speed") as? Double ?? 1))
+  {
+    didSet { UserDefaults.standard.set(speed, forKey: "speed") }
+  }
+  @Published private(set) var accessibility = false
+  @Published private(set) var screen = false
   @Published private(set) var busy = false
-  @Published private(set) var status = "Waiting for Skydive"
+  @Published private(set) var status = "Try a voice or enable Skydive"
   @Published private(set) var latest: Reply?
   @Published var voice: String {
     didSet { UserDefaults.standard.set(voice, forKey: "voice") }
   }
-  let voices = AVSpeechSynthesisVoice.speechVoices().sorted { $0.name < $1.name }
+  let voices = AVSpeechSynthesisVoice.speechVoices().filter {
+    $0.identifier.hasPrefix("com.apple.")
+  }.sorted { $0.name < $1.name }
   private let sky = Skydive()
   private let speaker = Speaker()
   private var overlay = Overlay()
@@ -78,10 +93,20 @@ import AppKit
     self.diagnostic = diagnostic
     let saved = UserDefaults.standard.string(forKey: "voice")
     voice =
-      voices.first { $0.identifier == saved }?.identifier ?? voices.first { $0.name == "Samantha" }?
+      voices.first { $0.identifier == saved }?.identifier ?? voices.first {
+        $0.language == "en-US" && $0.quality == .premium
+      }?.identifier
+      ?? voices.first { $0.language == "en-US" && $0.quality == .enhanced }?.identifier
+      ?? voices.first { $0.name == "Samantha" }?
       .identifier ?? voices.first?.identifier ?? ""
   }
   var access: Bool { AXIsProcessTrusted() && CGPreflightScreenCaptureAccess() }
+  func refreshAccess() {
+    let ax = AXIsProcessTrusted()
+    let capture = ax && CGPreflightScreenCaptureAccess()
+    if accessibility != ax { accessibility = ax }
+    if screen != capture { screen = capture }
+  }
   func requestAccess() {
     if !AXIsProcessTrusted() {
       let opts = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true]
@@ -110,6 +135,8 @@ import AppKit
   func setEnabled(_ value: Bool) {
     stop()
     enabled = value
+    UserDefaults.standard.set(value, forKey: "readSkydive")
+    if value { refreshAccess() }
     reset(nil)
     update(value ? "Waiting for Skydive" : "Off")
   }
@@ -124,14 +151,17 @@ import AppKit
   }
   func monitor() async {
     while !Task.isCancelled {
-      if enabled && !busy { await scan() }
+      if enabled && !busy {
+        refreshAccess()
+        await scan()
+      }
       let ms = session == nil || !enabled ? 1200 : 560
       do { try await Task.sleep(for: .milliseconds(ms)) } catch { break }
     }
   }
   private func scan() async {
     let now = ProcessInfo.processInfo.systemUptime
-    guard access, let observation = sky.observe() else {
+    guard accessibility, screen, let observation = sky.observe() else {
       // Keep the baseline across a short compact/expanded transition, but
       // require a current, validated observation for every voice command.
       if session != nil && (!access || now - lastSeen >= 6) { reset(nil) }
@@ -149,7 +179,7 @@ import AppKit
     let token = generation
     do {
       let reply = try await overlay.read(pid: observation.session.pid)
-      guard token == generation, !busy, enabled, let current = sky.observe(),
+      guard token == generation, !busy, enabled, access, let current = sky.observe(),
         current.session.pid == observation.session.pid,
         CFEqual(current.session.overlay, observation.session.overlay)
       else { return }
@@ -172,6 +202,64 @@ import AppKit
       if generation == token { update("Waiting for a readable overlay") }
     }
   }
+  func forgetReply() {
+    answers.forget()
+    latest = nil
+  }
+
+  func clearSession() {
+    stop()
+    reset(nil)
+  }
+
+  // Preview is deliberately independent of Accessibility, capture, and voice commands.
+  func preview() {
+    guard !busy, let sample = Reply("Hi, I'm Buddy. This is how I'll read your Skydive replies.")
+    else { return }
+    busy = true
+    generation += 1
+    let token = generation
+    operation = Task {
+      guard !Task.isCancelled, token == generation else { return }
+      defer {
+        if token == generation {
+          speaker.stop()
+          busy = false
+          operation = nil
+        }
+      }
+      update("Previewing voice")
+      var flow = Handoff()
+      _ = flow.begin(
+        listening: false, now: ProcessInfo.processInfo.systemUptime, restoreVoice: false)
+      while !Task.isCancelled {
+        let action = flow.advance(
+          now: ProcessInfo.processInfo.systemUptime, sameSession: true,
+          listening: false, input: InputActivity.snapshot(), startedSpeech: speaker.started,
+          finishedSpeech: speaker.finished && speaker.idle)
+        switch action {
+        case .speak:
+          guard speaker.say(sample, voice: voice, speed: speed) else {
+            update("Choose an installed Apple voice")
+            return
+          }
+        case .done:
+          update("Preview finished")
+          return
+        case .abort, .command:
+          update("Preview stopped · check audio input")
+          return
+        case .none: break
+        }
+        if speaker.cancelled {
+          update("Preview interrupted")
+          return
+        }
+        do { try await Task.sleep(for: .milliseconds(70)) } catch { return }
+      }
+    }
+  }
+
   func replay() {
     if let latest { play(latest) }
   }
@@ -216,22 +304,31 @@ import AppKit
   }
 
   private func deliver(_ reply: Reply, to expected: Session) async -> Bool {
-    guard let initial = sky.observe(), initial.session == expected,
+    guard access, let initial = sky.observe(), initial.session == expected,
       initial.mic != .muted
     else {
       update("Session changed or muted")
       return false
     }
+    let restore = restoreVoice && initial.mic == .live
     var state = Handoff()
     var action = state.begin(
-      listening: initial.mic == .live, now: ProcessInfo.processInfo.systemUptime)
+      listening: initial.mic == .live, now: ProcessInfo.processInfo.systemUptime,
+      restoreVoice: restore)
     var lastPhase: Handoff.Phase?
     var lastCheck: TimeInterval = 0
     var settleUntil: TimeInterval = 0
     var current = initial
     var sawStart = false
-    defer { speaker.stop() }
+    let token = generation
+    defer { if token == generation { speaker.stop() } }
     while !Task.isCancelled {
+      guard access else {
+        clearSession()
+        refreshAccess()
+        update("Access changed")
+        return false
+      }
       if state.phase != lastPhase {
         lastPhase = state.phase
         switch state.phase {
@@ -245,7 +342,9 @@ import AppKit
       }
       switch action {
       case .command(let command):
-        guard sky.perform(command, session: expected) else {
+        guard command != .start || (restore && restoreVoice),
+          sky.perform(command, session: expected)
+        else {
           update("Voice control unavailable")
           return false
         }
@@ -258,9 +357,12 @@ import AppKit
           update("Input busy or session changed")
           return false
         }
-        speaker.say(reply, voice: voice)
+        guard speaker.say(reply, voice: voice, speed: speed) else {
+          update("Choose an installed Apple voice")
+          return false
+        }
       case .done:
-        update(initial.mic == .live ? "Skydive voice restored" : "Finished with voice off")
+        update(restore ? "Skydive voice restored" : "Finished with voice off")
         return true
       case .abort:
         update("Stopped for safety · check Skydive")

@@ -1,21 +1,33 @@
 # Buddy Voice
 
-**Local macOS speech for Skydive replies and terminal companions.**
+**Give your Mac a voice.** Buddy Voice reads short Skydive replies aloud with the voices on your Mac.
 
-The experimental [native Skydive menu-bar app](macOS/README.md) reads new on-screen replies aloud. It pauses and restores active voice listening without a second model call.
+[Install the free Mac source preview](macOS/README.md#install-the-source-preview) · [Compatibility and roadmap](macOS/ROADMAP.md) · [Report an issue](https://github.com/BMC-INC/buddy-voice/issues)
+
+<img src="demo/buddy-mac.png" width="355" alt="Buddy Voice menu showing the local voice preview, speed and Skydive switch">
+
+Preview an Apple voice with Skydive closed. Turn on reading to hear new replies. Buddy stops active Skydive voice before speaking. You choose whether listening resumes after it finishes.
+
+The Mac reader uses on-device OCR and speech. No Buddy account, API key or additional model call. [Skydive usage](https://learn.chatgpt.com/docs/features/skydive) still applies, including background listening. This independent project has no affiliation with OpenAI or Anthropic.
+
+**Mac requirements** include macOS 26, Apple Command Line Tools 26 for the source build, Skydive access with English controls, Accessibility and Screen Recording for automatic reading. OCR can miss replies. A notarized installer is pending.
+
+## It started with a penguin
+
+Frostwig, a Claude Code companion, was the first voice. The standalone terminal and editor tools remain separate from the native Mac app.
 
 Buddy Voice adds macOS text-to-speech to a Claude Code companion experience.
 Speech uses the built-in `say` engine. The standalone CLI generates replies
 through the Anthropic API; the editor integration detects speech in local
 terminal output when the editor exposes the required capability.
 
-[Watch the demo](https://github.com/BMC-INC/buddy-voice/issues/1) · [Contribute](https://github.com/BMC-INC/buddy-voice/blob/main/CONTRIBUTING.md) · [Report an issue](https://github.com/BMC-INC/buddy-voice/issues)
+[Watch the Frostwig demo](https://github.com/BMC-INC/buddy-voice/issues/1) · [Contribute](https://github.com/BMC-INC/buddy-voice/blob/main/CONTRIBUTING.md) · [Report an issue](https://github.com/BMC-INC/buddy-voice/issues)
 
 ## Choose an experience
 
 | Mode | What it does | Requirements and status |
 | --- | --- | --- |
-| [Skydive for Mac](macOS/README.md) | Reads the Skydive overlay with local OCR and speech | macOS 26, English controls, Accessibility and Screen Recording permissions |
+| [Buddy Voice for Skydive](macOS/README.md) | Reads the Skydive overlay with local OCR and speech | macOS 26, English controls, Accessibility and Screen Recording permissions |
 | Instruction-based speech | Asks your existing coding assistant to speak companion replies | macOS and an assistant allowed to run local tools; behavior depends on instruction following |
 | Standalone CLI | A text chat with spoken replies and local companion identity | Node.js 18+, an Anthropic API key, macOS for voice; source installation |
 | VS Code extension | Watches supported terminal output or an existing companion log | macOS; experimental, editor-dependent; build from source |
