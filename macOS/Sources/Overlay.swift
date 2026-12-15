@@ -10,6 +10,11 @@ struct Line {
 }
 
 enum Answer {
+  static func isOverlaySize(_ size: CGSize?) -> Bool {
+    guard let size else { return false }
+    return size.width >= 450 && size.height >= 300
+  }
+
   // Only the compact, centered text block immediately below the composer.
   // Reject detached annotations and ambiguous geometry instead of narrating the desktop.
   static func extract(_ lines: [Line]) -> Reply? {
@@ -53,7 +58,7 @@ actor Overlay {
       $0.owningApplication?.processID == pid
         && $0.owningApplication?.bundleIdentifier == "com.openai.sky.dive"
         && $0.windowLayer == 102 && ($0.title ?? "").isEmpty
-        && $0.frame.width >= 450 && $0.frame.height >= 300
+        && Answer.isOverlaySize($0.frame.size)
     }
     guard matches.count == 1, let window = matches.first else { throw Failure.unavailable }
     let configuration = SCStreamConfiguration()

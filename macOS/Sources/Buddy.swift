@@ -159,12 +159,14 @@ import AppKit
       if let fresh {
         if diagnostic { print("New answer (\(fresh.text.count) characters)") }
         if current.mic == .muted {
-          update("Skydive is muted")
+          update("Muted · use Session → Stop Voice to type and listen")
           return
         }
         play(fresh)
       } else {
-        update(current.mic == .muted ? "Skydive is muted" : (lastNotice ?? "Ready"))
+        update(
+          current.mic == .muted
+            ? "Muted · use Session → Stop Voice to type and listen" : (lastNotice ?? "Ready"))
       }
     } catch {
       if generation == token { update("Waiting for a readable overlay") }

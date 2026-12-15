@@ -16,6 +16,14 @@ extension AXUIElement {
   var title: String { string(kAXTitleAttribute) ?? "" }
   var enabled: Bool { (attribute(kAXEnabledAttribute) as? Bool) == true }
   var windows: [AXUIElement] { elements(kAXWindowsAttribute) }
+  var windowSize: CGSize? {
+    guard let value = attribute(kAXSizeAttribute), CFGetTypeID(value) == AXValueGetTypeID() else {
+      return nil
+    }
+    var size = CGSize.zero
+    guard AXValueGetValue(value as! AXValue, .cgSize, &size) else { return nil }
+    return size
+  }
   var menuBar: AXUIElement? {
     guard let result = attribute(kAXMenuBarAttribute), CFGetTypeID(result) == AXUIElementGetTypeID()
     else { return nil }
@@ -106,7 +114,10 @@ struct Observation {
     AXUIElementSetMessagingTimeout(root, 0.20)
     let windows = root.windows
     let launchers = windows.filter { $0.title == "Skydive Launcher" }
-    let overlays = windows.filter { $0.title.isEmpty && $0.role == kAXWindowRole }
+    // Tooltips and the drawing layer are both untitled AX windows.
+    let overlays = windows.filter {
+      $0.title.isEmpty && $0.role == kAXWindowRole && Answer.isOverlaySize($0.windowSize)
+    }
     guard launchers.count == 1, let launcher = launchers.first,
       overlays.count == 1, let overlay = overlays.first,
       let menu = root.menuBar?.children.first(where: { $0.title == "Session" })?.children.first
