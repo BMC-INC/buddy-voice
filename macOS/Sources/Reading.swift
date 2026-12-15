@@ -17,6 +17,11 @@ struct Replies {
   private var primed = false
   private(set) var last: Reply?
 
+  mutating func forget() {
+    last = nil
+    spoken = candidate
+  }
+
   mutating func observe(_ value: Reply?, now: TimeInterval) -> Reply? {
     if !primed {
       primed = true
@@ -62,10 +67,12 @@ struct Handoff {
   private var deadline: TimeInterval = 0
   private var quietSince: TimeInterval?
   private var started = false
+  private var restore = false
 
-  mutating func begin(listening: Bool, now: TimeInterval) -> Action {
+  mutating func begin(listening: Bool, now: TimeInterval, restoreVoice: Bool) -> Action {
     guard phase == .idle else { return .none }
     self = Handoff()
+    restore = restoreVoice && listening
     phase = listening ? .stopping : .waiting
     deadline = now + 4
     return listening ? .command(.stop) : .none
@@ -104,7 +111,7 @@ struct Handoff {
       }
       guard finishedSpeech else { return .none }
       guard started else { return end(.abort) }
-      if !ownsStop { return end(.done) }
+      if !ownsStop || !restore { return end(.done) }
       phase = .draining
       quietSince = now
       deadline = now + 2

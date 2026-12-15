@@ -74,7 +74,7 @@ import Foundation
         now: t, sameSession: same, listening: active, input: input, startedSpeech: finished,
         finishedSpeech: finished)
     }
-    check(flow.begin(listening: true, now: 0) == .command(.stop), "stop once")
+    check(flow.begin(listening: true, now: 0, restoreVoice: true) == .command(.stop), "stop once")
     check(tick(0.1, active: true) == .none, "wait for menu")
     check(tick(0.3, input: .active) == .none, "wait for input")
     check(tick(0.5) == .none && tick(0.8) == .none, "settle")
@@ -82,12 +82,12 @@ import Foundation
     check(tick(2, finished: true) == .none && tick(2.2) == .none, "output tail")
     check(tick(2.6) == .command(.start), "restore")
     check(tick(2.8) == .none && tick(3, active: true) == .done, "verify once")
-    check(flow.begin(listening: false, now: 0) == .none, "preserve off")
+    check(flow.begin(listening: false, now: 0, restoreVoice: true) == .none, "preserve off")
     check(
       tick(0.1) == .none && tick(0.8) == .speak && tick(1, finished: true) == .done, "no restart")
     func start() {
       flow.cancel()
-      _ = flow.begin(listening: true, now: 0)
+      _ = flow.begin(listening: true, now: 0, restoreVoice: true)
       _ = tick(0.1)
       precondition(tick(0.8) == .speak)
     }
@@ -108,6 +108,29 @@ import Foundation
     start()
     _ = tick(1, finished: true)
     check(tick(2, same: false) == .abort, "changed session before restart")
+    check(
+      flow.begin(listening: true, now: 0, restoreVoice: false) == .command(.stop),
+      "opt out still stops live voice")
+    check(tick(0.1) == .none && tick(0.8) == .speak, "opt out waits for quiet")
+    check(tick(1, finished: true) == .done && tick(2) == .none, "opt out never restarts")
+    check(
+      flow.begin(listening: false, now: 0, restoreVoice: false) == .none,
+      "preview has no voice command")
+    check(
+      tick(0.1, input: .active) == .none && tick(4.1, input: .active) == .abort,
+      "preview refuses active input")
+    check(
+      Reply("   ") == nil && Reply(String(repeating: "x", count: 8001)) == nil, "unusable reply")
+    _ = replies.observe(nil, now: 4)
+    _ = replies.observe(nil, now: 6)
+    _ = replies.observe(next, now: 7)
+    check(replies.observe(next, now: 8) == next, "repeated answer after disappearance")
+    replies.forget()
+    check(
+      replies.last == nil && replies.observe(next, now: 10) == nil && replies.last == nil,
+      "clear removes replay while the same answer stays visible")
+    _ = replies.observe(initial, now: 11)
+    check(replies.observe(initial, now: 12) == initial, "reading continues after clear")
     print("\(count) native checks passed")
   }
 }

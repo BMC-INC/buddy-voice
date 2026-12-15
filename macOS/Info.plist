@@ -5,8 +5,9 @@
 <key>CFBundleExecutable</key><string>BuddyVoice</string>
 <key>CFBundleIdentifier</key><string>local.buddyvoice.skydive</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>1</string>
-<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>CFBundleVersion</key><string>2</string>
+<key>CFBundleShortVersionString</key><string>1.1.0</string>
+<key>CFBundleIconFile</key><string>Buddy.icns</string>
 <key>LSUIElement</key><true/>
 <key>LSMinimumSystemVersion</key><string>26.0</string>
 <key>NSScreenCaptureUsageDescription</key><string>Buddy Voice reads the Skydive overlay locally to speak replies. Images are never saved.</string>

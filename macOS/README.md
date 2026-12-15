@@ -1,38 +1,55 @@
-# Buddy Voice for Skydive
+# Buddy Voice for Skydive · 1.1.0
 
-This experimental native menu-bar app reads short Skydive answers aloud using an installed macOS voice. It needs macOS 26, an English Skydive interface, and an active Skydive session. It runs independently of the CLI and editor extension.
+**Give your Mac a voice.** This free, independent menu-bar app reads short, centered Skydive replies aloud using Apple's installed voices. It runs locally. No Buddy account, API key, cloud voice plan, Node, Python or additional model calls.
 
-## Try it locally
+<img src="../demo/buddy-mac.png" width="355" alt="Buddy Voice menu with Ava Premium, speed, Preview and the Skydive reading switch off">
 
-With Xcode 26 installed, run these commands from the repository root.
+The picture shows the native panel with an optional Apple voice already installed. Voice availability varies by Mac.
+
+## Install the source preview
+
+You need macOS 26, an English Skydive interface and access to Skydive for automatic reading. You can preview voices without opening Skydive. This release builds on your Mac with Apple's free Command Line Tools 26 or Xcode 26. A notarized installer is pending.
+
+1. If you haven't installed Apple's tools, run `xcode-select --install` in Terminal and finish the [Apple installation](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/).
+2. Quit an older copy of Buddy Voice. Paste this command in Terminal. First builds can take several minutes. The command downloads this version, builds both Mac architectures, installs in your own Applications folder and opens the app.
 
 ```sh
-macOS/test.sh
-macOS/build.sh
-open "macOS/out/Buddy Voice.app"
+work=$(mktemp -d) && git clone --quiet --depth 1 --branch macos-1.1.0 https://github.com/BMC-INC/buddy-voice.git "$work/buddy" && "$work/buddy/macOS/install.sh"
 ```
 
-Click the waveform in the menu bar. Use **Allow access** to grant Accessibility and Screen Recording in System Settings, then reopen Buddy if macOS requests it. The build script signs the local bundle ad hoc. Rebuilding can require permission again. You can set BUDDY_SIGN_IDENTITY to your own signing identity for a consistent signature.
+If you've downloaded and extracted the [Mac source archive](https://github.com/BMC-INC/buddy-voice/releases/tag/macos-1.1.0), run `bash macOS/install.sh` from the extracted folder instead. Review the [installer](install.sh) and [build script](build.sh) first. No administrator access is needed to install Buddy. Keep macOS security checks enabled.
 
-1. Open Skydive and ask for a short, one-sentence answer.
-2. Wait for Buddy to finish before speaking again. The initial visible answer is available through **Read last reply**. Buddy automatically reads new stable text.
-3. Pick a voice, stop playback or turn off reading from the waveform menu. Quit Buddy before rebuilding.
+## First minute
 
-## Voice and privacy
+1. Click **Preview** while Skydive is closed. Pick a voice and adjust speed. For more voices, use System Settings → Accessibility → Read & Speak, download a voice from Apple and reopen Buddy. The app never changes the system voice.
+2. Turn on **Read Skydive replies**. Allow Accessibility for Skydive's controls, then Screen Recording for local text recognition. Click the waveform again after each step. Reopen Buddy if macOS asks. Only Buddy and Skydive need to be running. Terminal can close.
+3. Ask Skydive for a short sentence. An answer already on screen at startup is available through **Read last reply**. New stable replies play automatically. The trash button clears replay. Turning reading off clears detection state too.
+4. **Resume listening after speech** starts off. Enable it for hands-free follow-ups. Buddy can restart listening only after it stopped voice in the same session and speech finished. Stop or quit cancels a pending restart. Stopping Buddy does not end Skydive.
 
-When Skydive is listening, Buddy selects **Stop Voice**, waits for macOS audio input to stay idle for half a second, speaks locally and waits for the speech completion callback and a short output delay. It selects **Start Voice** only if it stopped voice and can still identify the same active launcher and overlay. The voice connection is interrupted. A manual mute suppresses playback. For spoken answers to typed requests, choose **Session → Stop Voice** in Skydive. This keeps the microphone off without muting Buddy. A typed session with voice off stays off. Stop, quit, unavailable controls, other active audio inputs and playback failures may leave voice off. Check Skydive's microphone before continuing. The app never changes the system microphone or volume.
+**Manage usage.** Background listening counts toward [Skydive usage](https://learn.chatgpt.com/docs/features/skydive). End the session when done. For typed requests with spoken answers, choose **Session → Stop Voice** in Skydive. Muting keeps a connection open and suppresses Buddy's automatic speech. Turning off automatic resume does not stop an already idle listening session.
 
-Buddy verifies Skydive's code signature and uses Accessibility for its Session menu and microphone controls. ScreenCaptureKit targets a single Skydive overlay window. Apple Vision reads its text on device. Buddy keeps the latest answer and detection state in memory. It saves the voice choice but no screenshots, transcripts or audio files. It makes no network or model calls. Skydive's own usage rules still apply when listening resumes.
+## Troubleshooting and privacy
 
-## Limits and checks
+- Look for the waveform in the menu bar. A filled circle means reading is enabled. If the answer appeared before Buddy was ready, try **Read last reply**.
+- A call, recording app, dictation or other active audio input can block or interrupt speech, including previews. Buddy checks Core Audio activity flags, never records microphone audio and never changes system volume. Voice control is limited to Skydive's Session menu.
+- Buddy checks the running app's signature and uses Accessibility to validate controls. ScreenCaptureKit targets a single Skydive overlay. Vision runs on the Mac. Missing permissions, ambiguous controls or multiple matching windows prevent reading. Rebuilding can require fresh permissions.
+- Text recognition can miss or misread fast, long, off-center, streaming or annotated responses. It cannot reliably identify secrets. Disable reading before sharing sensitive content. This is an independent integration based on observed UI, with no private session API.
+- Only preferences are saved. Reply and recognition state stay in memory. No transcript, screenshot archive, audio recording, clipboard watcher, analytics or network client is included in the Mac reader. Skydive operates separately. The optional CLI has different API requirements.
+- [Report an issue](https://github.com/BMC-INC/buddy-voice/issues) with macOS version and the panel status. Leave out private text and screenshots.
 
-The app uses observed window and control names. It relies on the upper, centered reply layout and may skip or misread short-lived, long, off-center or annotated replies. Avoid sensitive content in shared spaces. A Skydive update can change these controls or layout. Detection uses the launcher and overlay identity, not a private session API.
+## Update, roll back or uninstall
 
-With the menu app closed, you can test a visible answer once, or run the menu app with status messages. Neither mode prints answer text.
+Quit Buddy and install a newer tagged version manually. The installer prints the backup folder for an existing copy. To roll back, quit, move the newer app to Trash and move the earlier app back to `~/Applications`. If needed, regrant access to the restored app. To uninstall, quit Buddy, move it and any backup copies to Trash, revoke its two permissions under Privacy & Security and optionally run `defaults delete local.buddyvoice.skydive` to clear preferences.
+
+## Development
+
+From the repository root run `macOS/test.sh` and `macOS/build.sh`. The universal, ad hoc signed result is `macOS/out/Buddy Voice.app`. See [packaging and verification](DISTRIBUTION.md) and the [compatibility and expansion plan](ROADMAP.md).
+
+With the menu app closed, run one of the following for an explicitly requested live check. The first uses the actual microphone handoff and may resume listening if enabled. The second starts the menu app with status messages. Neither logs the reply text.
 
 ```sh
 "macOS/out/Buddy Voice.app/Contents/MacOS/BuddyVoice" --read-current
 "macOS/out/Buddy Voice.app/Contents/MacOS/BuddyVoice" --status
 ```
 
-For a live check, verify listening before the reply, idle input during speech and listening after completion. Repeat with voice off and ensure it stays off. Stop Skydive before playback completes and verify Buddy does not reopen it. The automated checks use synthetic input and require no microphone, session or account.
+Verify listening before the reply, idle input during speech and the chosen listening state after completion. Repeat with voice off and ensure it stays off. Stop Skydive before playback completes and verify Buddy does not reopen it. Automated checks require no live session.
