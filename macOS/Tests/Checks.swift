@@ -7,6 +7,12 @@ import Foundation
       guard test else { fatalError("Failed: \(name)") }
       count += 1
     }
+    let tip = CGSize(width: 130, height: 18)
+    let layer = CGSize(width: 1536, height: 960)
+    let candidates: [CGSize?] = [tip, nil, layer]
+    check(candidates.filter(Answer.isOverlaySize) == [layer], "ignore untitled tooltip")
+    check(!Answer.isOverlaySize(nil), "unavailable size")
+    check([layer, layer].filter(Answer.isOverlaySize).count != 1, "two layers stay ambiguous")
     let off = ["Start Voice", "Stop Skydive"]
     let on = ["Stop Voice", "Stop Skydive"]
     check(
