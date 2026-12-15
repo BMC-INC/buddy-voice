@@ -1,6 +1,8 @@
 # Buddy Voice
 
-**Local speech for a terminal companion, with a standalone chat CLI and an experimental VS Code integration.**
+**Local macOS speech for Skydive replies and terminal companions.**
+
+The experimental [native Skydive menu-bar app](macOS/README.md) reads new on-screen replies aloud. It pauses and restores active voice listening without a second model call.
 
 Buddy Voice adds macOS text-to-speech to a Claude Code companion experience.
 Speech uses the built-in `say` engine. The standalone CLI generates replies
@@ -13,6 +15,7 @@ terminal output when the editor exposes the required capability.
 
 | Mode | What it does | Requirements and status |
 | --- | --- | --- |
+| [Skydive for Mac](macOS/README.md) | Reads the Skydive overlay with local OCR and speech | macOS 26, English controls, Accessibility and Screen Recording permissions |
 | Instruction-based speech | Asks your existing coding assistant to speak companion replies | macOS and an assistant allowed to run local tools; behavior depends on instruction following |
 | Standalone CLI | A text chat with spoken replies and local companion identity | Node.js 18+, an Anthropic API key, macOS for voice; source installation |
 | VS Code extension | Watches supported terminal output or an existing companion log | macOS; experimental, editor-dependent; build from source |
