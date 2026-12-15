@@ -17,3 +17,7 @@ jobs:
       - run: npm test
       - run: node packages/cli/bin/frostwig.mjs --help
       - run: npm run package:extension
+      - name: Test native speech and Skydive controls
+        run: macOS/test.sh
+      - name: Build universal menu-bar app
+        run: macOS/build.sh
