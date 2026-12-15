@@ -2,15 +2,19 @@
 
 **Give your Mac a voice.** Buddy Voice reads short Skydive replies aloud with the voices on your Mac.
 
-[Install the free Mac source preview](macOS/README.md#install-the-source-preview) · [Compatibility and roadmap](macOS/ROADMAP.md) · [Report an issue](https://github.com/BMC-INC/buddy-voice/issues)
+[**Download the Mac beta (DMG)**](https://github.com/BMC-INC/buddy-voice/releases/download/macos-1.1.0/Buddy-Voice-1.1.0-beta.dmg) · [Play the voice demo](https://bmc-inc.github.io/buddy-voice/#demo) · [Install guide](macOS/README.md) · [Roadmap](macOS/ROADMAP.md)
 
-<img src="demo/buddy-mac.png" width="355" alt="Buddy Voice menu showing the local voice preview, speed and Skydive switch">
+[![Hear Skydive speak. Open the interactive Buddy Voice demo](docs/Buddy-Voice-Launch.png)](https://bmc-inc.github.io/buddy-voice/#demo)
+
+Click the picture and choose **Play voice demo**. The demo shows the real Buddy panel and speaks its sample line with an English voice on your device. A captioned preview is available when your browser has no compatible voice.
+
+**Mac beta 1.1.0** runs on macOS 26. The DMG is Developer ID signed and has **no Apple notarization**. No Terminal or developer tools are needed for the DMG. [Read the first-open instructions](macOS/README.md#install-the-mac-beta) before installing. You can also [build from source](macOS/README.md#build-from-source).
 
 Preview an Apple voice with Skydive closed. Turn on reading to hear new replies. Buddy stops active Skydive voice before speaking. You choose whether listening resumes after it finishes.
 
 The Mac reader uses on-device OCR and speech. No Buddy account, API key or additional model call. [Skydive usage](https://learn.chatgpt.com/docs/features/skydive) still applies, including background listening. This independent project has no affiliation with OpenAI or Anthropic.
 
-**Mac requirements** include macOS 26, Apple Command Line Tools 26 for the source build, Skydive access with English controls, Accessibility and Screen Recording for automatic reading. OCR can miss replies. A notarized installer is pending.
+Automatic reading requires Skydive access, English controls, Accessibility and Screen Recording. OCR can miss replies. If Buddy helps, star this repo. [Report a missed reply](https://github.com/BMC-INC/buddy-voice/issues) with your macOS version and menu status. Keep private text out of issues.
 
 ## It started with a penguin
 

@@ -18,7 +18,13 @@ Check the extracted installer using a fresh user folder. Publish the archive and
 
 Run `macOS/package.sh preview` to create a private preview in `macOS/out/preview-1.1.0/`. Set BUDDY_SIGN_IDENTITY to an available Developer ID Application identity for timestamped signing. Without it, builds use ad hoc signatures. Every app build uses hardened runtime. A signed preview has no notarization ticket.
 
-## Public binary gate
+## Opt-in signed beta
+
+For an explicitly approved unnotarized beta, use a Developer ID signed preview built from the release tag. Run `macOS/beta.sh` with the same BUDDY_SIGN_IDENTITY. This packages the unchanged signed app, an Applications shortcut and the beta notice. It checks the architecture pair, signing team and archive integrity. Test a mounted copy, compare it to the source bundle, verify the signature and checksum, and review the contents for private files. Expect Gatekeeper to flag missing notarization.
+
+Only distribute the versioned beta DMG and matching SHA-256 sidecar from `macOS/out/beta-1.1.0/` as a GitHub prerelease. Disclose missing notarization beside the download. Do not publish the private preview archives or describe the beta as Gatekeeper-approved. Keep the stable release gate below separate.
+
+## Stable binary gate
 
 Use an authorized Developer ID Application certificate with private key, Xcode and a working Apple notary service profile. Configure credentials privately with `xcrun notarytool store-credentials BuddyVoice`. The scripts read a profile name, never a password. From the reviewed commit, with the certificate name in BUDDY_SIGN_IDENTITY, run the following.
 

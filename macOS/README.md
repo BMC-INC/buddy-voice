@@ -6,9 +6,19 @@
 
 The picture shows the native panel with an optional Apple voice already installed. Voice availability varies by Mac.
 
-## Install the source preview
+## Install the Mac beta
 
-You need macOS 26, an English Skydive interface and access to Skydive for automatic reading. You can preview voices without opening Skydive. This release builds on your Mac with Apple's free Command Line Tools 26 or Xcode 26. A notarized installer is pending.
+1. [Download Buddy Voice 1.1.0 beta](https://github.com/BMC-INC/buddy-voice/releases/download/macos-1.1.0/Buddy-Voice-1.1.0-beta.dmg) from [GitHub Releases](https://github.com/BMC-INC/buddy-voice/releases/tag/macos-1.1.0). Quit an older copy first.
+2. Double-click the DMG. Drag **Buddy Voice** into **Applications**, eject the disk image and open Buddy Voice from Applications. No Terminal needed.
+3. Click the waveform in your menu bar and choose **Preview**. You can keep Skydive closed until you like the voice. See [First minute](#first-minute) for setup.
+
+**Before opening** · This Developer ID signed beta has no Apple notarization. If macOS cannot verify the app, stop unless you trust the source. After trying to open it, you may see **System Settings → Privacy & Security → Open Anyway** for this app. [Apple explains the risks and this option](https://support.apple.com/en-us/102445). Managed Macs may block it. Never disable Gatekeeper or override a malware or damage warning.
+
+Requires macOS 26. The app includes both Intel and Apple silicon code. Hardware testing to date was on Intel. For a browser preview, [play the demo](https://bmc-inc.github.io/buddy-voice/#demo).
+
+## Build from source
+
+Only the optional source build needs Apple's Command Line Tools 26 or Xcode 26. For automatic reading use Skydive with English controls.
 
 1. If you haven't installed Apple's tools, run `xcode-select --install` in Terminal and finish the [Apple installation](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/).
 2. Quit an older copy of Buddy Voice. Paste this command in Terminal. First builds can take several minutes. The command downloads this version, builds both Mac architectures, installs in your own Applications folder and opens the app.
@@ -39,7 +49,7 @@ If you've downloaded and extracted the [Mac source archive](https://github.com/B
 
 ## Update, roll back or uninstall
 
-Quit Buddy and install a newer tagged version manually. The installer prints the backup folder for an existing copy. To roll back, quit, move the newer app to Trash and move the earlier app back to `~/Applications`. If needed, regrant access to the restored app. To uninstall, quit Buddy, move it and any backup copies to Trash, revoke its two permissions under Privacy & Security and optionally run `defaults delete local.buddyvoice.skydive` to clear preferences.
+For a DMG upgrade, quit Buddy and replace the copy in Applications. Keep a backup if you may need to roll back. The following backup behavior applies to the source installer. The installer prints the backup folder for an existing copy. To roll back, quit, move the newer app to Trash and move the earlier app back to `~/Applications`. If needed, regrant access to the restored app. To uninstall, quit Buddy, move it and any backup copies to Trash, revoke its two permissions under Privacy & Security and optionally run `defaults delete local.buddyvoice.skydive` to clear preferences.
 
 ## Development
 

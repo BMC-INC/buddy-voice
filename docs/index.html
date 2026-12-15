@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Buddy Voice — Hear Skydive speak on your Mac</title>
+  <meta name="description" content="A free, open-source Mac menu bar app that reads short Skydive replies aloud. Try the voice demo or download the Mac beta.">
+  <meta name="theme-color" content="#081a1b">
+  <meta property="og:title" content="Buddy Voice — Hear Skydive speak">
+  <meta property="og:description" content="Free, on-device speech for short Skydive replies. Try the interactive voice demo.">
+  <meta property="og:image" content="https://bmc-inc.github.io/buddy-voice/Buddy-Voice-Launch.png">
+  <meta property="og:url" content="https://bmc-inc.github.io/buddy-voice/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+<header class="wrap">
+  <a class="brand" href="./"><img src="icon.png" alt="" width="54" height="54">Buddy Voice</a>
+  <nav aria-label="Project">
+    <a href="#install">Install</a>
+    <a class="star" href="https://github.com/BMC-INC/buddy-voice"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.25L22 9.3l-5 4.85 1.18 6.9L12 17.8l-6.18 3.25L7 14.15 2 9.3l6.9-1.05Z"/></svg>Star on GitHub</a>
+  </nav>
+</header>
+<main>
+  <section class="hero wrap" aria-labelledby="headline">
+    <div class="pitch">
+      <div class="eyebrow"><i></i> Free Mac beta &nbsp; / &nbsp; 1.1.0</div>
+      <h1 id="headline">Hear Skydive<br><em>speak.</em></h1>
+      <p>Buddy Voice reads short Skydive replies aloud from your menu bar. Pick a voice on your Mac and set the pace.</p>
+      <a class="download" href="https://github.com/BMC-INC/buddy-voice/releases/download/macos-1.1.0/Buddy-Voice-1.1.0-beta.dmg"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download Mac beta <small>DMG</small></a>
+      <div class="requirements">macOS 26 · Intel &amp; Apple silicon · No Terminal<br>
+        Signed, not notarized. <a href="#security">Read about the Mac warning</a>
+      </div>
+    </div>
+    <figure id="demo">
+      <div class="stage">
+        <div id="wave" aria-hidden="true"></div>
+        <img id="panel" width="710" height="654" src="idle.png" alt="Buddy Voice’s Mac menu with voice choice, speed, Preview and the Skydive reading switch.">
+      </div>
+      <figcaption>
+        <button id="play" type="button" hidden>
+          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path id="symbol" d="M4 2L18 10 4 18Z"/></svg><span>Play voice demo</span>
+        </button>
+        <div id="status" role="status">Real app screens. Audio uses a local browser voice.</div>
+        <details class="transcript"><summary>Demo transcript</summary><p>Hi, I'm Buddy. This is how I'll read your Skydive replies.</p></details>
+        <noscript>Enable JavaScript for playback, or choose Preview in Buddy Voice.</noscript>
+      </figcaption>
+    </figure>
+  </section>
+  <div class="paper">
+    <section class="wrap guide" id="install" aria-labelledby="guide-title">
+      <div class="eyebrow">Get started</div>
+      <h2 id="guide-title">From download to first reply.</h2>
+      <ol>
+        <li><h3>Drag into Applications</h3><p>Quit any older copy. Open the DMG, drag Buddy Voice into Applications, then eject the disk image. Open Buddy from Applications.</p></li>
+        <li><h3>Try a voice</h3><p>Click the waveform in your menu bar. Choose a voice and press <b>Preview</b>. You can keep Skydive closed while you adjust the speed.</p></li>
+        <li><h3>Read a reply</h3><p>Enable <b>Read Skydive replies</b>. Allow Accessibility and Screen Recording, then reopen Buddy if asked. Try a short question in Skydive with English controls.</p></li>
+      </ol>
+      <aside id="security">
+        <h3>Why does macOS show a warning?</h3>
+        <p>This beta has a Developer ID signature. Apple has not notarized it. If macOS can’t verify the app, continue only if you trust the download from our GitHub release. After trying to open Buddy, Apple may offer <b>Open Anyway</b> under <b>System Settings → Privacy &amp; Security</b>. Some managed Macs block this option.</p>
+        <p>Stop if macOS reports malware or damage. Keep Gatekeeper on. <a href="https://support.apple.com/en-us/102445">Apple’s guidance</a> · <a href="https://github.com/BMC-INC/buddy-voice/releases/tag/macos-1.1.0">Source &amp; checksum</a></p>
+      </aside>
+      <div class="faq">
+        <details><summary>Will Skydive hear Buddy talking?</summary><p>Buddy stops an active Skydive voice connection before reading. Turn on <b>Resume listening after speech</b> for hands-free follow-ups. By default, listening stays off. For typed questions, use <b>Session → Stop Voice</b>. Muting suppresses reading. Calls or recording apps can also block speech.</p></details>
+        <details><summary>What stays on my Mac?</summary><p>Buddy reads a single Skydive overlay using Apple Vision and speaks with installed Apple voices. It saves your preferences. It keeps reply text in memory and saves no screenshots. Accessibility lets it check and control Skydive voice. Screen Recording lets it read the overlay. Avoid sensitive replies around other people.</p></details>
+        <details><summary>Does it use extra AI credits?</summary><p>The reader makes no additional model calls and needs no Buddy account. You need <a href="https://learn.chatgpt.com/docs/features/skydive">Skydive access</a> for automatic reading. Skydive’s own usage still applies, including background listening. End your session when done.</p></details>
+        <details><summary>Which replies work best?</summary><p>Try one short sentence near the top center of the screen. Text recognition can miss fast, long or annotated replies. Try <b>Read last reply</b> for text Buddy already detected. The universal app was tested on Intel. Apple silicon hardware testing is pending.</p></details>
+        <details><summary>Is this the voice I’ll hear on my Mac?</summary><p>The web demo uses the same preview line as Buddy and shows its native menu. The sound comes from an English voice on your device. It can differ from Ava, shown here. Use Preview in the Mac app to hear the installed voice you choose. The demo does not open Skydive.</p></details>
+      </div>
+      <div class="community">
+        <div><h2>How did it sound?</h2><p>Star the project if it helped. If Buddy missed a reply, share your macOS version and what the menu showed. Leave out private text and screenshots.</p></div>
+        <a class="star" href="https://github.com/BMC-INC/buddy-voice/issues">Give feedback ↗</a>
+      </div>
+    </section>
+  </div>
+</main>
+<footer class="wrap"><span>Buddy Voice by James Benton Jr. · Independent of OpenAI and Anthropic.</span><a href="https://github.com/BMC-INC/buddy-voice">MIT source on GitHub ↗</a></footer>
+</body>
+</html>
