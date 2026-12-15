@@ -166,16 +166,16 @@ security audit, and publishes artifacts plus SHA-256 checksums. Release tags mus
 point to a reviewed commit whose version matches the tag. The package test installs
 the actual CLI tarball in an isolated directory before running it.
 
-### Build dependency exception
+### Packaging dependency checks
 
-The VSIX packaging tool currently pulls an affected MSAL authentication dependency.
-A temporary override selects patched `@azure/msal-node` 7.1.2 inside `@azure/identity`
-for [GHSA-xcx6-jx8p-x3h5](https://github.com/advisories/GHSA-xcx6-jx8p-x3h5).
-This crosses the upstream declared MSAL range and is limited to development tools;
-the CLI and VSIX have no npm runtime dependencies. Packaging, credential/client
-construction, and required method interfaces have been checked with Node 22+.
-Authenticated Azure/Marketplace publishing has not been validated. Remove the
-override when the publishing tool adopts a patched version and repeat the checks.
+Run `npm audit --audit-level=moderate` before publishing. CI checks the development
+dependencies too. The workspace root owns VSCE so npm honors the scoped
+`minimatch` override. VSCE currently requests the affected 10.x line. The override
+selects 11.0.13 for [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)
+and [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4).
+Remove it when VSCE uses a patched version directly, then rerun the package tests.
+The CLI, VSIX and Mac reader ship without these build dependencies. Authenticated
+Marketplace publishing is outside the local checks.
 
 For an isolated real-editor smoke check after compiling, run:
 

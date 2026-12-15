@@ -14,6 +14,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm audit --audit-level=moderate
       - run: npm test
       - run: node packages/cli/bin/frostwig.mjs --help
       - run: npm run package:extension

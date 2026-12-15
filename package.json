@@ -36,8 +36,11 @@
     "node": ">=22"
   },
   "overrides": {
-    "@azure/identity": {
-      "@azure/msal-node": "7.1.2"
+    "@vscode/vsce": {
+      "minimatch": "11.0.13"
     }
+  },
+  "devDependencies": {
+    "@vscode/vsce": "4.1.0"
   }
 }
