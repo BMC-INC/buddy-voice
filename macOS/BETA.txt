@@ -1,0 +1,25 @@
+Buddy Voice 1.1.0 • Mac beta
+
+This free beta is signed with Developer ID. Apple has not notarized it.
+Download only from github.com/BMC-INC/buddy-voice/releases.
+
+1. Quit an older Buddy Voice if it is running. Drag Buddy Voice to Applications.
+2. Eject the disk image. Open Buddy Voice from Applications.
+3. Click the waveform in the menu bar and choose Preview. Leave Skydive
+   closed until you like the voice and speed.
+4. Turn on Read Skydive replies. Allow Accessibility for voice controls
+   and Screen Recording for local text recognition. Reopen Buddy if asked.
+
+If macOS says it cannot verify this app, stop unless you trust the source.
+Apple explains the per-app Open Anyway option in System Settings →
+Privacy & Security at https://support.apple.com/en-us/102445.
+Never override a malware or damaged-app warning or turn off Gatekeeper.
+
+Use macOS 26 and English Skydive controls. Try a short reply.
+For typed requests, choose Session → Stop Voice in Skydive. Muting
+suppresses reading. Resume listening is optional. Skydive usage still
+applies while listening. End the Skydive session when you are done.
+
+Buddy makes no additional model calls. Recognition can miss or misread
+replies. Avoid sensitive content. To remove the beta, quit Buddy, move it
+to Trash and revoke its two permissions in Privacy & Security.
